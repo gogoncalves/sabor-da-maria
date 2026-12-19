@@ -1,0 +1,18 @@
+name: sabor
+version: "1.0.0"
+description: "Contas, estado e travas do cardápio da Dona Maria"
+provides_tools:
+  - ver_situacao
+  - ver_despensa
+  - anotar_cozinha
+  - informar_peso
+  - cadastrar_prato
+  - avaliar_prato
+  - anotar_preco_compra
+  - aceitar_prato
+  - retirar_prato
+  - propor_precos
+  - escolher_preco
+provides_hooks:
+  - pre_llm_call
+  - post_tool_call

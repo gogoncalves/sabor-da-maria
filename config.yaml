@@ -1,0 +1,20 @@
+model:
+  provider: anthropic
+  default: claude-sonnet-5-5
+
+# Só o que a conversa precisa. Sem terminal, arquivos ou execução de código.
+platform_toolsets:
+  cli: [web, skills, memory, sabor, no_mcp]
+  telegram: [web, skills, memory, sabor, no_mcp]
+  whatsapp: [web, skills, memory, sabor, no_mcp]
+
+plugins:
+  enabled:
+    - sabor
+
+agent:
+  max_turns: 40
+
+memory:
+  memory_enabled: true
+  user_profile_enabled: true

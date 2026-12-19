@@ -1,0 +1,15 @@
+.env
+.env.*
+auth.json
+memories/
+sessions/
+logs/
+state.db*
+plugin-data/
+cache/
+.venv/
+__pycache__/
+.pytest_cache/
+avaliacao/resultados/*
+!avaliacao/resultados/.gitkeep
+.DS_Store
