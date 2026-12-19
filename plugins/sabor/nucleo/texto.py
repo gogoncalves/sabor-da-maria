@@ -14,4 +14,8 @@ def palavras(texto: str) -> frozenset[str]:
 
 
 def _singular(palavra: str) -> str:
+    if palavra == "mucarela":
+        return "mussarela"
+    if palavra.endswith("oes"):
+        return palavra[:-3] + "ao"
     return palavra[:-1] if len(palavra) > 3 and palavra.endswith("s") else palavra

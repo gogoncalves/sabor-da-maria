@@ -45,7 +45,10 @@ def test_achar_ingrediente(despensa):
     assert achar("ovo", nomes) == "Ovos"
     assert achar("cebola picada", nomes) == "Cebola"
     assert achar("carne moída", nomes) == "Carne moída (patinho)"
+    assert achar("muçarela ralada", nomes) == "Queijo mussarela"
+    assert achar("feijões pretos", nomes) == "Feijão preto"
     assert achar("creme de leite", nomes) is None
+    assert achar("batata palha", nomes) is None
     assert achar("leite condensado", nomes) is None
 
 

@@ -3,7 +3,6 @@ version: 1.0.0
 description: "Consultora de cardápio e preço para o primeiro delivery da Dona Maria"
 hermes_requires: ">=1.0.7"
 author: "Gustavo Gonçalves"
-license: "MIT"
 env_requires:
   - name: ANTHROPIC_API_KEY
     description: "Chave da Anthropic, usada pelo modelo do config.yaml"
