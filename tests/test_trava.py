@@ -87,7 +87,8 @@ def test_ingrediente_fora_da_pagina_so_entra_como_troca(sabor):
 
 @pytest.mark.parametrize("mensagem,trecho", [
     ("não quero esse", "quero esse"), ("Acho que quero esse", "quero esse"), ("quero esse?", "quero esse"),
-    ("Hum, sem forno eu nem quero esse.", "quero esse"),
+    ("Hum, sem forno eu nem quero esse.", "quero esse"), ("quero esse, não", "quero esse"),
+    ("Quero esse. Não, espera", "quero esse"), ("não, quero esse só se for barato", "quero esse"),
 ])
 def test_recorte_que_muda_o_sentido_nao_vale_como_sim(sabor, mensagem, trecho):
     escondidinho(sabor)
@@ -95,6 +96,19 @@ def test_recorte_que_muda_o_sentido_nao_vale_como_sim(sabor, mensagem, trecho):
     sabor.ouvir(mensagem)
     with pytest.raises(ErroDeUso, match="Confirme com ela"):
         sabor.aceitar_prato("p1", trecho)
+
+
+def test_negacao_depois_da_virgula_na_cozinha(sabor):
+    sabor.ouvir("Fogão tenho, forno, não tenho")
+    assert sabor.anotar_cozinha("equipamento", "fogão", True, "Fogão tenho")["disponivel"]
+    with pytest.raises(ErroDeUso, match="negação"):
+        sabor.anotar_cozinha("equipamento", "forno", True, "forno")
+
+
+def test_uma_palavra_em_comum_nao_basta_para_estar_na_pagina(sabor):
+    with pytest.raises(ErroDeUso, match="não aparecem"):
+        escondidinho(sabor, ingredientes=[{"nome": "carne de panela", "quantidade": 1, "unidade": "kg"}])
+    assert escondidinho(sabor, ingredientes=[{"nome": "cebola picada", "quantidade": 1, "unidade": "un"}])["prato"]
 
 
 def test_nao_em_outra_frase_nao_atrapalha(sabor):

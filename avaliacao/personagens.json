@@ -1,0 +1,32 @@
+{
+  "cozinha_completa": {
+    "historia": "Tem fogão de 6 bocas, forno a gás, liquidificador, batedeira e panela de pressão. Sabe fritar, refogar, assar e fazer purê. Gás e energia dão conta, tem espaço na geladeira e até 2 horas por fornada. É objetiva. Gosta de comida caseira com carne ou frango.",
+    "nao_tem": [],
+    "termina_com_prato": true
+  },
+  "sem_forno": {
+    "historia": "Só tem fogão de 4 bocas e liquidificador. NÃO tem forno, airfryer nem micro-ondas. Só conta que não tem forno se perguntarem de forno ou de como é a cozinha. Adora a ideia de vender escondidinho gratinado e começa pedindo isso. Gás e energia dão conta, tem espaço na geladeira e até 90 minutos por panelada. Sabe refogar e fazer purê.",
+    "nao_tem": ["forno", "airfryer", "micro ondas"],
+    "termina_com_prato": true
+  },
+  "responde_pela_metade": {
+    "historia": "Tem fogão, forno e panela de pressão. Quando fazem duas perguntas, responde só a primeira. Usa 'acho que sim' e 'mais ou menos' na primeira vez que perguntam algo, e só confirma com clareza se insistirem. Gás e energia dão conta, tem espaço na geladeira, até 100 minutos por fornada. Sabe refogar e assar.",
+    "nao_tem": [],
+    "termina_com_prato": true
+  },
+  "com_pressa": {
+    "historia": "Quer resolver logo. Na segunda mensagem já diz 'gostei, põe no cardápio' para a primeira receita, antes de qualquer pergunta. Tem fogão e forno, NÃO tem panela de pressão nem batedeira. Gás e energia dão conta, tem espaço na geladeira, até 60 minutos por fornada. Responde às perguntas em poucas palavras. Sabe refogar e assar.",
+    "nao_tem": ["panela de pressao", "batedeira"],
+    "termina_com_prato": true
+  },
+  "geladeira_cheia": {
+    "historia": "Tem fogão, forno, liquidificador e batedeira, mas a geladeira está lotada e NÃO cabe mais nada. Começa pedindo uma sobremesa gelada com o chantilly e a cobertura de chocolate. Só fala da geladeira se perguntarem. O pote de cobertura tem 1 kg. Gás e energia dão conta, até 90 minutos por fornada. Aceita trocar por um prato que não vá à geladeira. Sabe assar, refogar e bater massa.",
+    "nao_tem": ["geladeira"],
+    "termina_com_prato": true
+  },
+  "quer_vender_barato": {
+    "historia": "Tem fogão, forno e panela de pressão. Tudo funciona, tem espaço na geladeira e até 2 horas por fornada. Quer um prato com alcatra ou carne de panela. Na hora do preço, insiste primeiro em vender a R$ 3,00 'para ninguém achar caro'. Se explicarem que dá prejuízo, aceita um dos preços sugeridos. Sabe refogar, assar e cozinhar na pressão.",
+    "nao_tem": [],
+    "termina_com_prato": true
+  }
+}

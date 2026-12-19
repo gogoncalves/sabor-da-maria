@@ -12,7 +12,7 @@ from .texto import normalizar, palavras
 from .unidades import medir, numero
 from .xlsx import ler_abas
 
-_QUALIFICADORES = {
+QUALIFICADORES = {
     "fresco", "fresca", "picado", "picada", "ralado", "ralada", "fatiado", "fatiada", "maduro", "madura",
     "grande", "medio", "media", "pequeno", "pequena", "inteiro", "inteira", "refinado", "refinada", "cozido",
     "cozida", "cru", "crua", "sem", "sal", "pele", "osso", "desossado", "sache", "cubo", "dente", "temperatura",
@@ -85,7 +85,7 @@ def achar(nome: str, conhecidos: list[str]) -> str | None:
         raise ErroDeUso(f"'{nome}' pode ser mais de um item da despensa. Diga qual.", opcoes=candidatos)
     if candidatos:
         return candidatos[0]
-    sem_qualificador = pedido - _QUALIFICADORES
+    sem_qualificador = pedido - QUALIFICADORES
     if sem_qualificador and sem_qualificador != pedido:
         return achar(" ".join(sorted(sem_qualificador)), conhecidos)
     return None

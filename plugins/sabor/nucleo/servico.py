@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import ROUND_CEILING, Decimal
 
 from . import precos, requisitos
-from .despensa import ItemComprado, achar
+from .despensa import QUALIFICADORES, ItemComprado, achar
 from .erros import ErroDeUso
 from .estado import Estado
 from .falas import frase_em_volta, motivo_para_nao_valer_como_sim
@@ -56,7 +56,7 @@ class Sabor:
         if pagina is None:
             raise ErroDeUso("Essa receita ainda não foi aberta. Abra a página com web_extract e copie de lá.")
         fora = [i["nome"] for i in ingredientes
-                if not palavras(i.get("no_lugar_de") or i["nome"]) & set(pagina)]
+                if not _essencial(i.get("no_lugar_de") or i["nome"]) <= set(pagina)]
         if fora:
             raise ErroDeUso("Estes ingredientes não aparecem na página da receita. Se for uma troca, preencha "
                             "no_lugar_de com o ingrediente original.", ingredientes=fora)
@@ -64,7 +64,7 @@ class Sabor:
 
     def _conferir_fala(self, trecho: str, vale_como_sim: bool = False, so_a_ultima: bool = False) -> str:
         mensagens = self.d["falas"][-1:] if so_a_ultima else reversed(self.d["falas"])
-        frases = [f for f in (frase_em_volta(m, trecho or "") for m in mensagens) if f]
+        frases = [f for f in (frase_em_volta(m, trecho or "", so_a_ultima) for m in mensagens) if f]
         if not frases:
             onde = "na última mensagem dela" if so_a_ultima else "em nenhuma mensagem dela"
             raise ErroDeUso(f"Não achei '{trecho}' {onde}. Pergunte e use as palavras que a Dona Maria escrever.")
@@ -402,6 +402,11 @@ class Sabor:
                           f"As compras somam {precos.reais(plano['gasto'])} e restam "
                           f"{precos.reais(self.orcamento_restante())}."})
         return saida
+
+
+def _essencial(nome: str) -> frozenset[str]:
+    todas = palavras(nome.split("(")[0])
+    return (todas - QUALIFICADORES) or todas or frozenset({nome})
 
 
 def _inteiro(valor, nome: str, maximo: int) -> int:

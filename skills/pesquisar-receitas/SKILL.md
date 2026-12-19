@@ -25,7 +25,7 @@ metadata:
 
 - Prato que aguenta viagem vale mais: cozidos, escondidinhos, marmitas, massas com molho.
 - Ingrediente caro parado na despensa não obriga a fazer prato com ele. Comente e deixe ela escolher.
-- Se faltar um ingrediente que ela não tem, tente primeiro trocar por algo da despensa. Se a troca mudar o prato, pergunte.
+- Se faltar um ingrediente que ela não tem, tente primeiro trocar por algo da despensa. Preencha `no_lugar_de`, conte a troca para ela e, se mudar o prato, pergunte antes.
 - Se a ferramenta disser que um nome é ambíguo, veja na receita qual é. Se a receita não disser, pergunte.
 - Para o preço do que falta, pergunte quanto custa no mercado dela. Se ela não souber, pesquise, use `anotar_preco_compra` com o link e avise que é estimativa.
 - Se ela recusar, pergunte o motivo, retire o prato e pesquise de novo com isso em mente.
