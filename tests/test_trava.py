@@ -72,8 +72,44 @@ def test_receita_mais_longa_que_o_tempo_dela(sabor):
 
 
 def test_link_inventado_e_recusado(sabor):
-    with pytest.raises(ErroDeUso, match="nenhuma busca"):
+    with pytest.raises(ErroDeUso, match="não foi aberta"):
         escondidinho(sabor, link="https://receitas.exemplo.com/inventada")
+
+
+def test_ingrediente_fora_da_pagina_so_entra_como_troca(sabor):
+    lista = [{"nome": "bacon", "quantidade": 100, "unidade": "g"}]
+    with pytest.raises(ErroDeUso) as e:
+        escondidinho(sabor, ingredientes=lista)
+    assert e.value.detalhes["ingredientes"] == ["bacon"]
+    lista[0]["no_lugar_de"] = "carne moída"
+    assert escondidinho(sabor, ingredientes=lista)["trocas"] == ["bacon no lugar de carne moída"]
+
+
+@pytest.mark.parametrize("mensagem,trecho", [
+    ("não quero esse", "quero esse"), ("Acho que quero esse", "quero esse"), ("quero esse?", "quero esse"),
+    ("Hum, sem forno eu nem quero esse.", "quero esse"),
+])
+def test_recorte_que_muda_o_sentido_nao_vale_como_sim(sabor, mensagem, trecho):
+    escondidinho(sabor)
+    liberar_escondidinho(sabor)
+    sabor.ouvir(mensagem)
+    with pytest.raises(ErroDeUso, match="Confirme com ela"):
+        sabor.aceitar_prato("p1", trecho)
+
+
+def test_nao_em_outra_frase_nao_atrapalha(sabor):
+    sabor.ouvir("Não tem problema, tenho forno. Batedeira não tenho")
+    assert sabor.anotar_cozinha("equipamento", "forno", True, "tenho forno")["disponivel"]
+    with pytest.raises(ErroDeUso):
+        sabor.anotar_cozinha("equipamento", "batedeira", True, "batedeira")
+    assert not sabor.anotar_cozinha("equipamento", "batedeira", False, "Batedeira não tenho")["disponivel"]
+
+
+@pytest.mark.parametrize("campo,valor", [
+    ("porcoes", 10**9), ("porcoes", "1e999999"), ("porcoes", 2.5), ("tempo_minutos", 0), ("escala", 1000)])
+def test_numero_absurdo_e_recusado(sabor, campo, valor):
+    with pytest.raises(ErroDeUso):
+        escondidinho(sabor, **{campo: valor})
 
 
 def test_estado_sobrevive_a_reinicio(sabor, despensa):

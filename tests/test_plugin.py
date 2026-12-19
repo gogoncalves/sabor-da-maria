@@ -50,7 +50,7 @@ def test_fala_ouvida_pelo_gancho_libera_a_anotacao(ctx):
     assert "forno=sim" in contexto and "R$ 80,00" in contexto
 
 
-def test_so_link_da_busca_vira_receita(ctx):
+def test_so_pagina_aberta_vira_receita(ctx):
     receita = dict(nome="Polenta", link="https://site.com/polenta", porcoes=4, tempo_minutos=40,
                    ingredientes=[{"nome": "fubá", "quantidade": 300, "unidade": "g"}],
                    equipamentos=["fogão"], tecnicas=["mexer"], modo_preparo="Cozinhe em fogo baixo.")
@@ -58,6 +58,9 @@ def test_so_link_da_busca_vira_receita(ctx):
     ctx.ganchos["post_tool_call"](tool_name="terminal", result='{"url": "https://site.com/polenta"}')
     assert not chamar(ctx, "cadastrar_prato", **receita)["ok"]
     ctx.ganchos["post_tool_call"](tool_name="web_search", result='{"url": "https://site.com/polenta"}', status="ok")
+    assert "não foi aberta" in chamar(ctx, "cadastrar_prato", **receita)["erro"]
+    pagina = {"results": [{"url": "https://site.com/polenta", "content": "Polenta: 300 g de fubá"}]}
+    ctx.ganchos["post_tool_call"](tool_name="web_extract", result=json.dumps(pagina), status="ok")
     assert chamar(ctx, "cadastrar_prato", **receita)["prato"] == "p1"
 
 

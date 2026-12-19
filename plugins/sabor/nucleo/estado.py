@@ -6,11 +6,12 @@ import tempfile
 from pathlib import Path
 
 VAZIO = {
-    "versao": 1, "falas": [], "links": [], "cozinha": {}, "pesos": {}, "precos_compra": {},
+    "versao": 1, "falas": [], "links": [], "paginas": {}, "cozinha": {}, "pesos": {}, "precos_compra": {},
     "pratos": {}, "ordem_aceitos": [], "proximo_id": 1,
 }
 MAX_FALAS = 400
 MAX_LINKS = 400
+MAX_PAGINAS = 20
 
 
 class Estado:
@@ -23,6 +24,7 @@ class Estado:
     def salvar(self) -> None:
         self.dados["falas"] = self.dados["falas"][-MAX_FALAS:]
         self.dados["links"] = self.dados["links"][-MAX_LINKS:]
+        self.dados["paginas"] = dict(list(self.dados["paginas"].items())[-MAX_PAGINAS:])
         self.caminho.parent.mkdir(parents=True, exist_ok=True)
         fd, temporario = tempfile.mkstemp(dir=self.caminho.parent, suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8") as f:

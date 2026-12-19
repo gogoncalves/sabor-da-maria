@@ -19,6 +19,9 @@ _SIMPLES = {
 _EMBALAGEM = re.compile(r"^(?:[a-z]+ )?(\d+(?:[.,]\d+)?) ?(kg|g|l|ml)$")
 
 
+MAXIMO = Decimal(1_000_000)
+
+
 @dataclass(frozen=True)
 class Medida:
     quantidade: Decimal
@@ -30,9 +33,9 @@ def numero(valor) -> Decimal:
         n = Decimal(str(valor).strip().replace(",", "."))
     except InvalidOperation:
         raise ErroDeUso(f"'{valor}' não é um número.") from None
-    if not n.is_finite():
-        raise ErroDeUso(f"'{valor}' não é um número.")
-    return n
+    if not n.is_finite() or abs(n) > MAXIMO:
+        raise ErroDeUso(f"'{valor}' não é um valor possível aqui.")
+    return round(n, 6)
 
 
 def medir(quantidade, unidade: str) -> Medida:

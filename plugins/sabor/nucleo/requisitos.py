@@ -13,6 +13,11 @@ LIMITES = {
     "tempo": "Quantos minutos, no máximo, a senhora consegue dedicar a cada fornada ou panelada?",
 }
 
+_COM_ACENTO = {
+    "fogao": "fogão", "panela de pressao": "panela de pressão", "micro ondas": "micro-ondas",
+    "fritura por imersao": "fritura por imersão",
+}
+
 _SINONIMOS = {
     "microondas": "micro ondas", "forno de microondas": "micro ondas", "forno de micro ondas": "micro ondas",
     "forno a gas": "forno", "forno eletrico": "forno", "forno convencional": "forno",
@@ -54,8 +59,9 @@ def detectar(modo_preparo: str) -> list[tuple[str, str]]:
 
 
 def pergunta(tipo: str, item: str, prato: str) -> str:
+    item = _COM_ACENTO.get(item, item)
     if tipo == "limite":
-        return LIMITES.get(item, f"A cozinha dá conta de {item}?")
+        return LIMITES[item]
     if tipo == "tecnica":
         return f"Para fazer {prato} precisa de: {item}. A senhora já faz isso com segurança?"
     return f"Para fazer {prato} precisa de: {item}. A senhora tem e está funcionando?"

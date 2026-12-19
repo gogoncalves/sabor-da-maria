@@ -15,6 +15,15 @@ plugins:
 agent:
   max_turns: 40
 
+# As ferramentas são poucas e centrais: ficam sempre visíveis, sem busca de ferramentas.
+tools:
+  tool_search:
+    enabled: "off"
+
+# O agente não reescreve as próprias skills sem aprovação.
+skills:
+  write_approval: true
+
 memory:
   memory_enabled: true
   user_profile_enabled: true

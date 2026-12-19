@@ -32,11 +32,13 @@ ESQUEMAS = [
     _esquema("cadastrar_prato",
              "Registra uma receita encontrada na web como candidata e compara com a despensa. "
              "Copie a receita como está na página; a escala ajusta o tamanho.",
-             {"nome": {"type": "string"}, "link": {"type": "string", "description": "Endereço que veio da busca."},
+             {"nome": {"type": "string"}, "link": {"type": "string", "description": "Página que você abriu com web_extract."},
               "porcoes": {"type": "integer", "description": "Quantas porções a receita original rende."},
               "tempo_minutos": {"type": "integer", "description": "Tempo total de uma fornada ou panelada."},
               "ingredientes": {"type": "array", "items": {"type": "object", "additionalProperties": False,
-                               "properties": {"nome": {"type": "string"}, "quantidade": _QTD, "unidade": _UN},
+                               "properties": {"nome": {"type": "string"}, "quantidade": _QTD, "unidade": _UN,
+                                              "no_lugar_de": {"type": "string", "description":
+                                                              "Só em troca: o ingrediente original da página."}},
                                "required": ["nome", "quantidade", "unidade"]}},
               "equipamentos": {"type": "array", "items": {"type": "string"}},
               "tecnicas": {"type": "array", "items": {"type": "string"}},

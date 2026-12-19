@@ -7,8 +7,9 @@ from . import precos, requisitos
 from .despensa import ItemComprado, achar
 from .erros import ErroDeUso
 from .estado import Estado
+from .falas import frase_em_volta, motivo_para_nao_valer_como_sim
 from .medidas_caseiras import gramas_por
-from .texto import normalizar
+from .texto import normalizar, palavras
 from .unidades import Medida, medir, numero
 
 ORCAMENTO = Decimal("80.00")
@@ -43,16 +44,34 @@ class Sabor:
             self.d["links"].extend(novos)
             self.estado.salvar()
 
-    def _conferir_fala(self, trecho: str, so_a_ultima: bool = False) -> str:
-        alvo = normalizar(trecho or "")
-        falas = self.d["falas"][-1:] if so_a_ultima else self.d["falas"]
-        if alvo and any(f" {alvo} " in f" {normalizar(f)} " for f in falas):
-            return trecho.strip()
-        onde = "na última mensagem dela" if so_a_ultima else "em nenhuma mensagem dela"
-        raise ErroDeUso(
-            f"Não achei '{trecho}' {onde}. Pergunte e use as palavras que a Dona Maria escrever.",
-            o_que_fazer="perguntar",
-        )
+    def ler_pagina(self, link: str, conteudo: str) -> None:
+        """Guarda as palavras da página aberta, para conferir a receita contra ela."""
+        self.d["paginas"].pop(_limpar_link(link), None)
+        self.d["paginas"][_limpar_link(link)] = sorted(palavras(conteudo))
+        self.ver_links([link])
+        self.estado.salvar()
+
+    def _conferir_receita(self, link: str, ingredientes: list[dict]) -> list[str]:
+        pagina = self.d["paginas"].get(_limpar_link(link))
+        if pagina is None:
+            raise ErroDeUso("Essa receita ainda não foi aberta. Abra a página com web_extract e copie de lá.")
+        fora = [i["nome"] for i in ingredientes
+                if not palavras(i.get("no_lugar_de") or i["nome"]) & set(pagina)]
+        if fora:
+            raise ErroDeUso("Estes ingredientes não aparecem na página da receita. Se for uma troca, preencha "
+                            "no_lugar_de com o ingrediente original.", ingredientes=fora)
+        return [f"{i['nome']} no lugar de {i['no_lugar_de']}" for i in ingredientes if i.get("no_lugar_de")]
+
+    def _conferir_fala(self, trecho: str, vale_como_sim: bool = False, so_a_ultima: bool = False) -> str:
+        mensagens = self.d["falas"][-1:] if so_a_ultima else reversed(self.d["falas"])
+        frases = [f for f in (frase_em_volta(m, trecho or "") for m in mensagens) if f]
+        if not frases:
+            onde = "na última mensagem dela" if so_a_ultima else "em nenhuma mensagem dela"
+            raise ErroDeUso(f"Não achei '{trecho}' {onde}. Pergunte e use as palavras que a Dona Maria escrever.")
+        motivo = vale_como_sim and motivo_para_nao_valer_como_sim(frases[0])
+        if motivo:
+            raise ErroDeUso(f"A frase dela foi '{frases[0]}', que {motivo}. Confirme com ela antes.")
+        return frases[0]
 
     # ---------- cozinha ----------
 
@@ -63,11 +82,12 @@ class Sabor:
         chave = requisitos.canonico(item)
         if tipo == "limite" and chave not in requisitos.LIMITES:
             raise ErroDeUso(f"Limite desconhecido: {item}. Use {', '.join(requisitos.LIMITES)}.")
-        fato = {"disponivel": bool(disponivel), "fala": self._conferir_fala(fala), "detalhe": detalhe}
+        fato = {"disponivel": bool(disponivel), "detalhe": detalhe,
+                "fala": self._conferir_fala(fala, vale_como_sim=bool(disponivel))}
         if (tipo, chave) == ("limite", "tempo"):
-            if minutos is None or numero(minutos) <= 0:
+            if minutos is None:
                 raise ErroDeUso("Para o limite de tempo, informe os minutos que ela disse.")
-            fato["minutos"] = int(numero(minutos))
+            fato["minutos"] = _inteiro(minutos, "minutos", 1440)
         self.d["cozinha"][f"{tipo}:{chave}"] = fato
         self.estado.salvar()
         return {"anotado": f"{tipo}: {chave}", "disponivel": fato["disponivel"],
@@ -125,14 +145,15 @@ class Sabor:
 
     def cadastrar_prato(self, nome: str, link: str, porcoes, tempo_minutos, ingredientes: list[dict],
                         equipamentos: list[str], tecnicas: list[str], modo_preparo: str, escala=1) -> dict:
-        if _limpar_link(link) not in self.d["links"]:
-            raise ErroDeUso("Esse link não veio de nenhuma busca desta conversa. Pesquise a receita antes.")
         if not ingredientes or not equipamentos or not tecnicas or not (modo_preparo or "").strip():
             raise ErroDeUso("Faltam ingredientes, equipamentos, técnicas ou o modo de preparo da receita.")
+        trocas = self._conferir_receita(link, ingredientes)
         fator = numero(escala)
         rende = numero(porcoes) * fator
-        if fator <= 0 or rende < 1 or rende != rende.to_integral_value():
-            raise ErroDeUso("A receita ajustada precisa render um número inteiro de porções.")
+        if not 0 < fator <= 20:
+            raise ErroDeUso("A escala vai de frações até 20 vezes a receita.")
+        rende = _inteiro(rende, "porções", 500)
+        tempo = _inteiro(tempo_minutos, "minutos", 1440)
         lista = []
         for i in ingredientes:
             medida = medir(i["quantidade"], i["unidade"])
@@ -145,9 +166,9 @@ class Sabor:
         pid = f"p{self.d['proximo_id']}"
         self.d["proximo_id"] += 1
         self.d["pratos"][pid] = {
-            "nome": nome.strip(), "link": link, "porcoes": int(rende), "tempo": int(numero(tempo_minutos)),
+            "nome": nome.strip(), "link": link, "porcoes": rende, "tempo": tempo,
             "ingredientes": lista, "exige": [list(e) for e in dict.fromkeys(exige)],
-            "modo_preparo": modo_preparo.strip(), "situacao": "candidato",
+            "modo_preparo": modo_preparo.strip(), "trocas": trocas, "situacao": "candidato",
         }
         self.estado.salvar()
         return {"prato": pid, **self.avaliar_prato(pid)}
@@ -164,7 +185,7 @@ class Sabor:
             "ingredientes": plano["comparacao"], "gasto_com_compras": precos.reais(plano["gasto"]),
             "orcamento_restante": precos.reais(self.orcamento_restante()),
             "cabe_no_orcamento": None if plano["sem_preco"] else plano["gasto"] <= self.orcamento_restante(),
-            "pendencias": pendencias, "pode_aceitar": not pendencias, "avisos": plano["avisos"],
+            "pendencias": pendencias, "pode_aceitar": not pendencias, "trocas": p["trocas"], "avisos": plano["avisos"],
         }
 
     def anotar_preco_compra(self, ingrediente: str, quantidade, unidade: str, preco,
@@ -193,7 +214,7 @@ class Sabor:
         pendencias = self._pendencias(p, plano)
         if pendencias:
             raise ErroDeUso(f"{p['nome']} ainda não pode entrar no cardápio.", pendencias=pendencias)
-        aceite = self._conferir_fala(fala, so_a_ultima=True)
+        aceite = self._conferir_fala(fala, vale_como_sim=True, so_a_ultima=True)
         p.update(situacao="aceito", aceite=aceite, plano={
             "consumo": plano["consumo"], "compras": plano["compras"], "gasto": str(plano["gasto"]),
             "cmv": str(plano["cmv"]), "estimado": plano["estimado"]})
@@ -241,7 +262,7 @@ class Sabor:
         p = self._aceito(prato)
         valor = self._preco_valido(preco)
         conta = precos.simular(self._cmv_porcao(p), valor)
-        self._conferir_fala(fala, so_a_ultima=True)
+        self._conferir_fala(fala, vale_como_sim=True, so_a_ultima=True)
         p["preco"] = str(valor)
         self.estado.salvar()
         return {"prato": p["nome"], **conta}
@@ -381,6 +402,13 @@ class Sabor:
                           f"As compras somam {precos.reais(plano['gasto'])} e restam "
                           f"{precos.reais(self.orcamento_restante())}."})
         return saida
+
+
+def _inteiro(valor, nome: str, maximo: int) -> int:
+    n = numero(valor)
+    if not 1 <= n <= maximo or n != n.to_integral_value():
+        raise ErroDeUso(f"O total de {nome} precisa ser um número inteiro de 1 a {maximo}.")
+    return int(n)
 
 
 def _uso(item: str, quantidade: Decimal, base: str, custo: Decimal, origem: str) -> dict:

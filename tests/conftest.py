@@ -8,6 +8,7 @@ from nucleo.servico import Sabor
 
 PLANILHA = Path(__file__).parents[1] / "plugins/sabor/dados/despensa_dona_maria.xlsx"
 LINK = "https://receitas.exemplo.com/escondidinho"
+PAGINA = "Escondidinho: 500 g de carne moída, 1 kg de batatas, 1 cebola, creme de leite, cobertura de chocolate"
 
 FALAS = {
     "gas": "o gás dá conta sim", "energia": "a energia aguenta", "geladeira": "tenho espaço na geladeira",
@@ -23,7 +24,7 @@ def despensa():
 @pytest.fixture
 def sabor(despensa, tmp_path):
     s = Sabor(despensa, Estado(tmp_path / "estado.json"))
-    s.ver_links([LINK])
+    s.ler_pagina(LINK, PAGINA)
     return s
 
 
@@ -34,7 +35,7 @@ def responder_limites(s, **nao):
 
 
 def confirmar(s, tipo, item, disponivel=True):
-    fala = f"{item} {'tenho sim' if disponivel else 'eu não tenho'}"
+    fala = f"{item} {'eu tenho' if disponivel else 'eu não tenho'}"
     s.ouvir(fala)
     s.anotar_cozinha(tipo, item, disponivel, fala)
 

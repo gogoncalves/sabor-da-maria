@@ -65,11 +65,26 @@ def ao_receber_mensagem(user_message=None, **_):
         return {"context": resumo(s)}
 
 
-def ao_usar_ferramenta(tool_name=None, result=None, status=None, **_):
-    """Guarda os links que a busca devolveu; só eles podem virar receita ou fonte de preço."""
-    if tool_name in BUSCAS and status not in ("error", "blocked"):
-        with _trava:
-            abrir().ver_links(_LINK.findall(result if isinstance(result, str) else json.dumps(result)))
+def ao_usar_ferramenta(tool_name=None, args=None, result=None, status=None, **_):
+    """Guarda o que a web devolveu. Receita só vale de página aberta; preço, de link visto."""
+    if tool_name not in BUSCAS or status in ("error", "blocked"):
+        return
+    texto = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
+    with _trava:
+        s = abrir()
+        s.ver_links(_LINK.findall(texto))
+        for link, conteudo in paginas_abertas(tool_name, args or {}, texto):
+            s.ler_pagina(link, conteudo)
+
+
+def paginas_abertas(tool_name: str, args: dict, texto: str) -> list[tuple[str, str]]:
+    if tool_name != "web_extract":
+        return []
+    try:
+        resultados = json.loads(texto).get("results", [])
+    except (ValueError, AttributeError):
+        return []
+    return [(r["url"], r["content"]) for r in resultados if r.get("url") and r.get("content") and not r.get("error")]
 
 
 def resumo(s: Sabor) -> str:
