@@ -34,6 +34,10 @@ def tabela(resultados: list[tuple[str, dict | None]]) -> str:
     for c in chaves:
         celulas = ["erro" if r is None else "ok" if r["notas"][c] else "FALHOU" for _, r in resultados]
         linhas.append(f"| {c.replace('_', ' ')} | " + " | ".join(celulas) + " |")
+    for rotulo, chave in (("respostas da Sabor", "respostas"), ("segundos por resposta", "segundos_por_resposta"),
+                          ("custo da Sabor (US$)", "custo_usd")):
+        celulas = ["-" if r is None else str(r.get("medidas", {}).get(chave, "-")) for _, r in resultados]
+        linhas.append(f"| {rotulo} | " + " | ".join(celulas) + " |")
     return "\n".join(linhas)
 
 

@@ -2,7 +2,9 @@
 
 import json
 import os
+import statistics
 import sys
+import time
 from pathlib import Path
 
 PEDIDO = (
@@ -45,23 +47,33 @@ def main(nome: str, pasta: str, turnos: int) -> None:
             {"role": "user", "content": ABERTURA}, *papeis])
         return extract_content_or_reasoning(resposta).strip()
 
-    conversa, historico = [], []
+    conversa, historico, tempos = [], [], []
     for _ in range(turnos):
         fala = maria(conversa)
         acabou = "FIM" in fala.split()[-1:] or fala.rstrip(".!").endswith("FIM")
         fala = fala.replace("FIM", "").strip()
         if fala:
             conversa.append({"quem": "maria", "texto": fala})
-        if acabou or not fala:
+        if not fala:
             break
+        inicio = time.monotonic()
         r = sabor.run_conversation(fala, conversation_history=historico)
+        tempos.append(time.monotonic() - inicio)
         historico = r["messages"]
         conversa.append({"quem": "sabor", "texto": r["final_response"] or ""})
+        if acabou:
+            break
 
     estado = json.loads((destino / f"{nome}.estado.json").read_text("utf-8"))
     notas = verificacoes.conferir(estado, conversa, verificacoes.texto_das_ferramentas(historico), personagem)
-    (destino / f"{nome}.json").write_text(
-        json.dumps({"modelo": modelo, "notas": notas, "conversa": conversa}, ensure_ascii=False, indent=1), "utf-8")
+    uso = {k: getattr(sabor, f"session_{k}", 0) for k in
+           ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "api_calls")}
+    medidas = {**uso, "custo_usd": round(getattr(sabor, "session_estimated_cost_usd", 0.0), 4),
+               "respostas": len(tempos), "segundos_por_resposta": round(statistics.median(tempos), 1) if tempos else 0,
+               "ferramentas": sum(1 for m in historico if m.get("role") == "tool")}
+    (destino / f"{nome}.json").write_text(json.dumps(
+        {"modelo": modelo, "notas": notas, "medidas": medidas, "conversa": conversa}, ensure_ascii=False, indent=1),
+        "utf-8")
 
 
 if __name__ == "__main__":
