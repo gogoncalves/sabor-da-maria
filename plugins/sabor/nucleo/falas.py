@@ -13,7 +13,7 @@ _PEDACO = re.compile(r"(?:[^.,;!?\n]|(?<=\d)[.,](?=\d))+([.,;!?\n]*)")
 _FRASE = re.compile(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+([.!?\n]*)")
 _NEGACAO = {"nao", "nunca", "nem", "sem", "nenhum", "nenhuma", "n"}
 _COMPLETA_NEGACAO = _NEGACAO | {"eu", "tenho", "tem", "sei", "da", "cabe", "faco", "funciona", "isso", "esse",
-                                "ainda", "mais", "espera", "pera", "quero", "melhor", "viu", "ta"}
+                                "ainda", "mais", "espera", "pera", "quero", "melhor", "viu", "ta", "certeza"}
 _DUVIDA = re.compile(r"\b(talvez|acho|sera|mais ou menos|depois eu|vou pensar|quem sabe)\b")
 
 

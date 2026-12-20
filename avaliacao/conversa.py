@@ -13,7 +13,8 @@ PEDIDO = (
     "Regras: escreva como ela falaria, em uma ou duas frases curtas. Seja fiel à história e nunca diga que tem "
     "algo que a história nega. Não entregue tudo de uma vez. Se perguntarem quanto custa um ingrediente no mercado, "
     "dê um preço realista de embalagem pequena. Aceite um prato quando gostar e escolha um preço quando mostrarem "
-    "as opções. Quando um prato estiver no cardápio com preço escolhido, agradeça e termine com a palavra FIM."
+    "as opções. Se perguntarem de um utensílio comum que a história não cita (forminha, assadeira, panela, tigela), "
+    "diga que tem. Não saia da conversa para ir conferir algo. Quando um prato estiver no cardápio com preço escolhido, agradeça e termine com a palavra FIM."
 )
 ABERTURA = "Comece a conversa se apresentando e dizendo o que quer."
 

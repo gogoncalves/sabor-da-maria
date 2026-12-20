@@ -109,3 +109,46 @@ def test_escala_ajusta_ingredientes_e_porcoes(sabor):
     r = escondidinho(sabor, escala=2)
     assert r["porcoes"] == 10
     assert next(i for i in r["ingredientes"] if i["item"] == "Batata")["precisa"] == "2000 g"
+
+
+def precificar(s):
+    escondidinho(s)
+    liberar_escondidinho(s)
+    aceitar(s)
+
+
+@pytest.mark.parametrize("mensagem, trecho", [
+    ("Vou de R$ 17,50, acho justo pra vizinhança. Obrigada pela ajuda!", "Vou de R$ 17,50"),
+    ("Vou ficar com o de R$ 17,50, moça, acho justo e não assusta o freguês.", "Vou ficar com o de R$ 17,50"),
+    ("Fico com o equilibrado, filha. Obrigada!", "Fico com o equilibrado"),
+])
+def test_escolha_de_preco_clara_e_guardada(sabor, mensagem, trecho):
+    precificar(sabor)
+    sabor.ouvir(mensagem)
+    sabor.escolher_preco("p1", "17.50", trecho)
+    assert sabor.d["pratos"]["p1"]["preco"] == "17.50"
+
+
+@pytest.mark.parametrize("mensagem, trecho", [
+    ("Não quero o de R$ 17,50", "quero o de R$ 17,50"),
+    ("Fico com o de R$ 17,50, não sei", "Fico com o de R$ 17,50"),
+    ("Será que fico com o de R$ 17,50?", "fico com o de R$ 17,50"),
+])
+def test_escolha_de_preco_com_duvida_nao_vale(sabor, mensagem, trecho):
+    precificar(sabor)
+    sabor.ouvir(mensagem)
+    with pytest.raises(ErroDeUso):
+        sabor.escolher_preco("p1", "17.50", trecho)
+
+
+def test_preco_tem_que_ser_o_que_ela_escreveu(sabor):
+    precificar(sabor)
+    sabor.ouvir("Vou de R$ 14,50")
+    with pytest.raises(ErroDeUso, match="R\\$ 14,50"):
+        sabor.escolher_preco("p1", "17.50", "Vou de R$ 14,50")
+
+
+def test_maiores_custos_somam_cada_ingrediente(sabor):
+    precificar(sabor)
+    r = sabor.propor_precos("p1")
+    assert len(r["maiores_custos"]) <= 3 and r["maiores_custos"][0].startswith("Carne moída")

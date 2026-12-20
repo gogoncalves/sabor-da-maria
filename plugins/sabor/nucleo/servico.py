@@ -1,5 +1,6 @@
 """Casos de uso. Toda conta e toda trava passam por aqui; o modelo só conversa."""
 
+import re
 from dataclasses import dataclass
 from decimal import ROUND_CEILING, Decimal
 
@@ -62,9 +63,11 @@ class Sabor:
                             "no_lugar_de com o ingrediente original.", ingredientes=fora)
         return [f"{i['nome']} no lugar de {i['no_lugar_de']}" for i in ingredientes if i.get("no_lugar_de")]
 
-    def _conferir_fala(self, trecho: str, vale_como_sim: bool = False, so_a_ultima: bool = False) -> str:
+    def _conferir_fala(self, trecho: str, vale_como_sim: bool = False, so_a_ultima: bool = False,
+                       frase_inteira: bool | None = None) -> str:
         mensagens = self.d["falas"][-1:] if so_a_ultima else reversed(self.d["falas"])
-        frases = [f for f in (frase_em_volta(m, trecho or "", so_a_ultima) for m in mensagens) if f]
+        inteira = so_a_ultima if frase_inteira is None else frase_inteira
+        frases = [f for f in (frase_em_volta(m, trecho or "", inteira) for m in mensagens) if f]
         if not frases:
             onde = "na última mensagem dela" if so_a_ultima else "em nenhuma mensagem dela"
             raise ErroDeUso(f"Não achei '{trecho}' {onde}. Pergunte e use as palavras que a Dona Maria escrever.")
@@ -247,6 +250,7 @@ class Sabor:
             "como_chegamos_no_cmv": [
                 f"{c['item']}: {_qtd(Decimal(c['quantidade']), c['base'])} × {precos.reais(Decimal(c['custo']), 4)}"
                 f" = {precos.reais(Decimal(c['quantidade']) * Decimal(c['custo']))}" for c in p["plano"]["consumo"]],
+            "maiores_custos": _maiores_custos(p["plano"]["consumo"]),
             "cmv_da_receita": precos.reais(total),
             "cmv_por_porcao": f"{precos.reais(total)} ÷ {p['porcoes']} = {precos.reais(cmv)}",
             "preco_minimo": f"{precos.reais(precos.preco_minimo(cmv))} (abaixo disso ela paga para trabalhar)",
@@ -262,7 +266,11 @@ class Sabor:
         p = self._aceito(prato)
         valor = self._preco_valido(preco)
         conta = precos.simular(self._cmv_porcao(p), valor)
-        self._conferir_fala(fala, vale_como_sim=True, so_a_ultima=True)
+        self._conferir_fala(fala, vale_como_sim=True, so_a_ultima=True, frase_inteira=False)
+        escritos = valores_em_reais(self.d["falas"][-1])
+        if escritos and valor not in escritos:
+            lista = ", ".join(precos.reais(v) for v in sorted(escritos))
+            raise ErroDeUso(f"Ela escreveu {lista}, e não {precos.reais(valor)}. Use o valor que ela escreveu.")
         p["preco"] = str(valor)
         self.estado.salvar()
         return {"prato": p["nome"], **conta}
@@ -402,6 +410,18 @@ class Sabor:
                           f"As compras somam {precos.reais(plano['gasto'])} e restam "
                           f"{precos.reais(self.orcamento_restante())}."})
         return saida
+
+
+def _maiores_custos(consumo: list[dict]) -> list[str]:
+    por_item: dict[str, Decimal] = {}
+    for c in consumo:
+        por_item[c["item"]] = por_item.get(c["item"], Decimal(0)) + Decimal(c["quantidade"]) * Decimal(c["custo"])
+    return [f"{item}: {precos.reais(v)}" for item, v in sorted(por_item.items(), key=lambda x: -x[1])[:3]]
+
+
+def valores_em_reais(fala: str) -> set[Decimal]:
+    achados = re.findall(r"R\$\s*(\d+(?:,\d{1,2})?)|(\d+,\d{2})\b", fala)
+    return {Decimal((a or b).replace(",", ".")).quantize(Decimal("0.01")) for a, b in achados}
 
 
 def _essencial(nome: str) -> frozenset[str]:
