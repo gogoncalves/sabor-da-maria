@@ -28,21 +28,24 @@ def preco_minimo(cmv: Decimal) -> Decimal:
     return (cmv / RECEBE).quantize(CENTAVO, ROUND_CEILING)
 
 
-def simular(cmv: Decimal, preco: Decimal) -> dict:
+def simular(cmv: Decimal, preco: Decimal, porcoes: int | None = None) -> dict:
     taxa, lucro = preco * TAXA, preco * RECEBE - cmv
-    return {
+    saida = {
         "preco": reais(preco), "taxa_plataforma": reais(taxa), "ela_recebe": reais(preco * RECEBE),
         "cmv": reais(cmv), "lucro_por_porcao": reais(lucro), "da_prejuizo": lucro < 0,
         "cmv_sobre_preco": f"{centavos(cmv / preco * 100)}%".replace(".", ","),
         "conta": f"{reais(preco)} − {reais(taxa)} de taxa − {reais(cmv)} de ingredientes = {reais(lucro)}",
     }
+    if porcoes:
+        saida["resultado_da_receita_inteira"] = f"{porcoes} porções × {reais(lucro)} = {reais(lucro * porcoes)}"
+    return saida
 
 
-def cenarios(cmv: Decimal) -> list[dict]:
+def cenarios(cmv: Decimal, porcoes: int | None = None) -> list[dict]:
     saida, anterior = [], Decimal(0)
     for nome, peso_cmv, ideia in CENARIOS:
         degraus = (cmv / peso_cmv / DEGRAU).to_integral_value(ROUND_CEILING)
         preco = max(degraus * DEGRAU, anterior + DEGRAU)
-        saida.append({"cenario": nome, "ideia": ideia, **simular(cmv, preco)})
+        saida.append({"cenario": nome, "ideia": ideia, **simular(cmv, preco, porcoes)})
         anterior = preco
     return saida

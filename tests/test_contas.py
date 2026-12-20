@@ -152,3 +152,8 @@ def test_maiores_custos_somam_cada_ingrediente(sabor):
     precificar(sabor)
     r = sabor.propor_precos("p1")
     assert len(r["maiores_custos"]) <= 3 and r["maiores_custos"][0].startswith("Carne moída")
+
+
+def test_resultado_da_receita_inteira_vem_pronto():
+    r = precos.simular(D("4.84"), D("3"), 6)
+    assert r["resultado_da_receita_inteira"] == "6 porções × -R$ 2,14 = -R$ 12,84"

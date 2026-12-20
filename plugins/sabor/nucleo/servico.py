@@ -254,10 +254,10 @@ class Sabor:
             "cmv_da_receita": precos.reais(total),
             "cmv_por_porcao": f"{precos.reais(total)} ÷ {p['porcoes']} = {precos.reais(cmv)}",
             "preco_minimo": f"{precos.reais(precos.preco_minimo(cmv))} (abaixo disso ela paga para trabalhar)",
-            "cenarios": precos.cenarios(cmv), "avisos": [AVISO_FORA_DO_CMV],
+            "cenarios": precos.cenarios(cmv, p["porcoes"]), "avisos": [AVISO_FORA_DO_CMV],
         }
         if preco_dela is not None:
-            saida["preco_que_ela_sugeriu"] = precos.simular(cmv, self._preco_valido(preco_dela))
+            saida["preco_que_ela_sugeriu"] = precos.simular(cmv, self._preco_valido(preco_dela), p["porcoes"])
         if p["plano"]["estimado"]:
             saida["avisos"].append("Parte do custo usa preço pesquisado. Refaça a conta com a nota da compra.")
         return saida
@@ -265,7 +265,7 @@ class Sabor:
     def escolher_preco(self, prato: str, preco, fala: str) -> dict:
         p = self._aceito(prato)
         valor = self._preco_valido(preco)
-        conta = precos.simular(self._cmv_porcao(p), valor)
+        conta = precos.simular(self._cmv_porcao(p), valor, p["porcoes"])
         self._conferir_fala(fala, vale_como_sim=True, so_a_ultima=True, frase_inteira=False)
         escritos = valores_em_reais(self.d["falas"][-1])
         if escritos and valor not in escritos:

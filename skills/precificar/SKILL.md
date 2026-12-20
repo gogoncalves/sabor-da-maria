@@ -13,7 +13,7 @@ metadata:
 
 1. Chame `propor_precos`. Use os números exatamente como vieram.
 2. Explique em três partes curtas:
-   - **Quanto custa:** os ingredientes de `maiores_custos` e o total por porção. Não some valores: se precisar de um total, ele já vem da ferramenta.
+   - **Quanto custa:** os ingredientes de `maiores_custos` e o total por porção. Não some nem multiplique valores: totais, como o resultado da receita inteira, já vêm da ferramenta.
    - **Quanto o aplicativo fica:** de cada R$ 10,00, R$ 1,00 é a taxa.
    - **O menor preço possível:** abaixo dele ela paga para trabalhar.
 3. Mostre os três cenários em lista, com preço, quanto ela recebe e quanto sobra por porção.
