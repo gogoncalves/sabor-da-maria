@@ -109,9 +109,9 @@ A avaliação põe o agente para conversar com seis Donas Marias simuladas por u
 
 \* A Sabor multiplicou de cabeça o prejuízo da panela inteira (R$ 2,14 × 6). A conta estava certa, mas a regra é que nenhum valor sai da cabeça do modelo. Agora a ferramenta entrega esse total pronto, com teste.
 
-A primeira rodada achou outros dois problemas, corrigidos antes desta: quando ela escolhia o preço com "acho justo", a checagem lia "acho" como dúvida e recusava; e o modelo somava o custo de um ingrediente que vinha de dois lotes. As duas correções têm teste.
+A primeira rodada achou outros dois problemas, corrigidos antes desta: quando ela escolhia o preço com "acho justo", a checagem lia "acho" como dúvida e recusava; e o modelo somava por conta própria o custo total de um ingrediente. As duas correções têm teste.
 
-Uma conversa custa em média US$ 0,48 com o Sonnet 5.5, quase tudo em leitura de cache. Cada personagem rodou uma vez: o resultado mostra que o fluxo fecha, não mede a taxa de erro. Para isso, o próximo passo é rodar cada personagem várias vezes e comparar modelos com o mesmo script.
+Uma conversa custa em média US$ 0,47 com o Sonnet 5.5, quase tudo em leitura de cache. Cada personagem rodou uma vez: o resultado mostra que o fluxo fecha, não mede a taxa de erro. Para isso, o próximo passo é rodar cada personagem várias vezes e comparar modelos com o mesmo script.
 
 ## Limites
 
