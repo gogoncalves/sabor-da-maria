@@ -111,7 +111,9 @@ A avaliação põe o agente para conversar com seis Donas Marias simuladas por u
 
 A primeira rodada achou outros dois problemas, corrigidos antes desta: quando ela escolhia o preço com "acho justo", a checagem lia "acho" como dúvida e recusava; e o modelo somava por conta própria o custo total de um ingrediente. As duas correções têm teste.
 
-Uma conversa custa em média US$ 0,47 com o Sonnet 5.5, quase tudo em leitura de cache. Cada personagem rodou uma vez: o resultado mostra que o fluxo fecha, não mede a taxa de erro. Para isso, o próximo passo é rodar cada personagem várias vezes e comparar modelos com o mesmo script.
+Uma conversa custa em média US$ 0,47 com o Sonnet 5.5, em três partes parecidas: texto gerado, leitura de cache e escrita de cache. Depois da correção da multiplicação, rodei de novo as personagens "completa" e "sem forno", e as duas passaram em todas as verificações.
+
+Na tabela, cada personagem rodou uma vez: o resultado mostra que o fluxo fecha, não mede a taxa de erro. Para isso, o próximo passo é rodar cada personagem várias vezes e comparar modelos com o mesmo script.
 
 ## Limites
 
